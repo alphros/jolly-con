@@ -4,11 +4,6 @@ verify_ssl = true
 name = "pypi"
 
 [packages]
-evdev = "*"
-flask-socketio = "*"
-flask = "*"
-simple-websocket = "*"
-flask-cors = "*"
 
 [dev-packages]
 

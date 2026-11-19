@@ -61,6 +61,14 @@ function Content() {
     }, intervalTime);
   };
 
+  const stopServerClick = async () => {
+    const url = "http://localhost:7123/stop";
+    const response = await fetch(url, { method: "GET" });
+    if (response.ok || response.status < 500) {
+      setStatus("Server stopped");
+    }
+  };
+
   return (
     <PanelSection title="Panel">
       <PanelSectionRow>
@@ -74,7 +82,13 @@ function Content() {
         </ButtonItem>
       </PanelSectionRow>
       <PanelSectionRow>
-        <ButtonItem layout="below" onClick={startServerClick}>
+        <ButtonItem
+          layout="below"
+          disabled={status?.includes("starting")}
+          onClick={() => {
+            status == "Server started" ? stopServerClick() : startServerClick();
+          }}
+        >
           {status ?? "Start Server"}
         </ButtonItem>
       </PanelSectionRow>

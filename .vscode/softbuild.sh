@@ -2,22 +2,29 @@
 echo "Building plugin in $(pwd)"
 pnpm build
 
-rm -r out/Jolly-Con
-mkdir out/Jolly-Con
+rm -rf out/Jolly-Con
+mkdir -p out/Jolly-Con
+mkdir -p out/Jolly-Con/bin
+
+cd backend
+pnpm --dir "web" build
+cargo build --release
+cd -
 
 echo "Performing copy..."
-cp -r py_modules out/Jolly-Con/.
-cp -r dist out/Jolly-Con/.
-cp -r defaults/. out/Jolly-Con/.
-cp -r LICENSE out/Jolly-Con/.
-cp -r main.py out/Jolly-Con/.
-cp -r package.json out/Jolly-Con/.
-cp -r plugin.json out/Jolly-Con/.
-cp -r README.md out/Jolly-Con/.
+cp -f backend/target/release/jolly-con-rs out/Jolly-Con/bin/.
+cp -rf py_modules out/Jolly-Con/.
+cp -rf dist out/Jolly-Con/.
+cp -rf defaults/. out/Jolly-Con/.
+cp -rf LICENSE out/Jolly-Con/.
+cp -rf main.py out/Jolly-Con/.
+cp -rf package.json out/Jolly-Con/.
+cp -rf plugin.json out/Jolly-Con/.
+cp -rf README.md out/Jolly-Con/.
 
 echo "Zipping..."
 cd out
-rm Jolly-Con.zip
+rm -f Jolly-Con.zip
 zip -r0 Jolly-Con.zip Jolly-Con
-rm -r Jolly-Con
+rm -rf Jolly-Con
 cd -

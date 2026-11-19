@@ -1,36 +1,37 @@
 import asyncio
-import threading
-import subprocess
-import os
 import decky
-import server
+import os
 
 class Plugin:  # A normal method. It can be called from the TypeScript side using @decky/api.
+    server_proc = None
+
     async def start_server(self):
-        server.stop()
         decky.logger.info("Starting server...")
         try:
-            # Run Flask-SocketIO in a separate background daemon thread
-            server_thread = threading.Thread(target=server.start, daemon=True)
-            server_thread.start()
-            decky.logger.info("Server thread successfully spawned.")
+            bin_path = os.path.join(decky.DECKY_PLUGIN_DIR, "bin", "jolly-con-rs")
+            env = os.environ.copy()
+            env["DECKY_PLUGIN_DIR"] = decky.DECKY_PLUGIN_DIR
+            env["SERVER_PORT"] = "8080"
+
+            self.server_proc = await asyncio.create_subprocess_exec(
+                bin_path,
+                env=env,
+                start_new_session=True,
+                stdout=asyncio.subprocess.DEVNULL,
+                stderr=asyncio.subprocess.DEVNULL,
+            )
+
+            decky.logger.info("Server process successfully spawned.")
         except Exception as e:
             decky.logger.error(f"Error starting server: {e}")
-            
 
-    async def add(self, left: int, right: int) -> int:
-        decky.logger.info("Add")
-        return server.add(left, right)
+    async def stop_server(self):
+        decky.logger.info("Stopping server...")
+        if self.server_proc and self.server_proc.returncode is None:
+            self.server_proc.terminate()
+            await self.server_proc.wait()
+            decky.logger.info("Server stopped")
 
-    async def long_running(self):
-        decky.logger.info("LR")
-        await asyncio.sleep(15)
-        # Passing through a bunch of random data, just as an example
-        await decky.emit("timer_event", "Hello from the backend!", True, 2)
-
-    async def start_timer(self):
-        self.loop.create_task(self.long_running())
-        
     # Asyncio-compatible long-running code, executed in a task when the plugin is loaded
     async def _main(self):
         self.loop = asyncio.get_event_loop()
@@ -38,4 +39,4 @@ class Plugin:  # A normal method. It can be called from the TypeScript side usin
 
     # Function called first during the unload process, utilize this to handle your plugin being removed
     async def _unload(self):
-        server.stop()
+        await self.stop_server()

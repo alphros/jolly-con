@@ -1,0 +1,14 @@
+[package]
+name = "jolly-con-rs"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+actix-cors = "0.7.2"
+actix-files = "0.7.5"
+actix-web = "4"
+actix-ws = "0.4.1"
+evdev = "0.13.2"
+futures-util = "0.3.34"
+mime_guess = "2.0.5"
+rust-embed = "8.14.0"

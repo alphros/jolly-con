@@ -4,9 +4,8 @@
   "description": "A template to quickly create decky plugins from scratch, based on TypeScript and webpack",
   "type": "module",
   "scripts": {
-    "build": "pnpm i && rollup -c && pnpm --dir web_src i && pnpm --dir web_src build",
+    "build": "rollup -c",
     "watch": "rollup -c -w",
-    "watch:web": "pnpm --dir web_src dev",
     "test": "echo \"Error: no test specified\" && exit 1"
   },
   "repository": {
