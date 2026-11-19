@@ -21,6 +21,7 @@ coverage
 
 # Dependency directory
 node_modules
+py_modules
 bower_components
 .pnpm-store
 
@@ -55,3 +56,10 @@ out/*
 cli/
 cli/*
 cli/decky
+
+
+.venv/
+venv/
+ENV/
+env/
+*.env

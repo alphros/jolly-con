@@ -24,6 +24,15 @@
             "command": "which pnpm && pnpm i",
             "problemMatcher": []
         },
+        //py_modules setup task to grab all needed python packages
+        {
+            "label": "pymodulesetup",
+            "type": "shell",
+            "group": "none",
+            "detail": "Setup python modules",
+            "command": "rm -r py_modules && cp -r py_src/. py_modules && pip install --no-cache-dir --target=py_modules -r pyrequirements.txt",
+            "problemMatcher": []
+        },
         //Preliminary "All-in-one" setup task
         {
             "label": "setup",
@@ -32,6 +41,7 @@
             "dependsOn": [
                 "depsetup",
                 "pnpmsetup",
+                // "pymodulesetup",
                 "updatefrontendlib"
             ],
             "problemMatcher": []
@@ -72,6 +82,31 @@
                 "settingscheck",
                 "cli-build",
             ],
+            "problemMatcher": []
+        },
+        //"All-in-one" build task
+        {
+            "label": "softbuild",
+            "group": "build",
+            "detail": "Build plugin without docker",
+            "dependsOrder": "sequence",
+            "dependsOn": [
+                "setup",
+                "settingscheck",
+                "zip-build",
+            ],
+            "problemMatcher": []
+        },
+        //Build by zipping
+        {
+            "label": "zip-build",
+            "group": "build",
+            "detail": "Build plugin by zipping",
+            "command": "${workspaceFolder}/.vscode/softbuild.sh",
+            // // placeholder for windows logic, not currently planned
+            // "windows": {
+            //     "command": "call ${workspaceFolder}\\.vscode\\build.bat",
+            // },
             "problemMatcher": []
         },
         //DEPLOY TASKS
@@ -119,6 +154,19 @@
             ],
             "problemMatcher": []
         },
+                //"All-in-on" build & deploy task
+        {
+            "label": "softbuilddeploy",
+            "detail": "Builds plugin and deploys to deck",
+            "dependsOrder": "sequence",
+            "group": "none",
+            "dependsOn": [
+                "softbuild",
+                "deploy"
+            ],
+            "problemMatcher": []
+        },
+        
         //GENERAL TASKS
         //Update Decky Frontend Library, aka DFL
         {
