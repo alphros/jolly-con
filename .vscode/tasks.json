@@ -30,7 +30,7 @@
             "type": "shell",
             "group": "none",
             "detail": "Setup python modules",
-            "command": "rm -rf py_modules && cp -rf py_src/. py_modules && pip install --no-cache-dir --target=py_modules -r pyrequirements.txt",
+            "command": "rm -rf py_modules && cp -rf py_src/. py_modules && pip install --no-cache-dir --target=py_modules -r requirements.txt",
             "problemMatcher": []
         },
         //Preliminary "All-in-one" setup task
