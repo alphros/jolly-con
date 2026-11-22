@@ -10,8 +10,20 @@ BIN_NAME = "jolly-con-rs"
 
 
 class Plugin:
+    config = {}
+
     server_proc = None
     running_proc: list[psutil.Process] = []
+
+    async def set_config(self, key, value):
+        self.config[key] = value
+        await decky.emit(f"config_{key}", self.config[key])
+
+    async def get_config(self, key):
+        return self.config[key]
+
+    async def log(self, input):
+        decky.logger.info(input)
 
     async def fetch_processes(self) -> int:
         self.running_proc = []
@@ -20,6 +32,33 @@ class Plugin:
                 self.running_proc.append(proc)
 
         return len(self.running_proc)
+
+    # async def logfetch_iplist(self) -> None:
+    #     try:
+    #         addr_map = psutil.net_if_addrs()
+    #         addr_list: list[str] = []
+    #         for key in addr_map.keys():
+    #             tmp = addr_map[key][0].address
+    #             if "." in tmp:
+    #                 addr_list.append(tmp)
+    #         decky.logger.info(addr_list)
+
+    #     except Exception as e:
+    #         decky.logger.info(e)
+
+    async def fetch_iplist(self) -> list[str]:
+        try:
+            addr_map = psutil.net_if_addrs()
+            addr_list: list[str] = []
+            for key in addr_map.keys():
+                tmp = addr_map[key][0].address
+                if "." in tmp and tmp != "127.0.0.1":
+                    addr_list.append(tmp)
+            return addr_list
+
+        except Exception as e:
+            decky.logger.error(e)
+            return []
 
     async def stop_processes(self, processes: list[psutil.Process]) -> None:
         tasks = []
