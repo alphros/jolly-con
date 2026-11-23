@@ -7,6 +7,7 @@ import {
     toaster,
 } from "@decky/api";
 import { PanelSectionRow, ToggleField } from "@decky/ui";
+import { FaExclamationTriangle } from "react-icons/fa";
 
 export interface ServerSwitchProps {
     status: ServerStatus;
@@ -16,6 +17,11 @@ export interface ServerSwitchProps {
 const startServer = callable<[], void>("start_server");
 const stopServer = callable<[], void>("stop_server");
 const getActiveProcs = callable<[], number>("fetch_processes");
+
+const toastStyle: React.CSSProperties = {
+    wordWrap: "break-word",
+    textWrap: "pretty",
+};
 
 export default function ServerSwitch(props: ServerSwitchProps) {
     const [checked, setChecked] = useState<boolean>(false);
@@ -58,7 +64,8 @@ export default function ServerSwitch(props: ServerSwitchProps) {
         const errorEvent = addEventListener("server_error", (err) =>
             toaster.toast({
                 title: "Jolly-Con failed to start",
-                body: `${err}`,
+                body: err,
+                icon: <FaExclamationTriangle></FaExclamationTriangle>,
             }),
         );
 

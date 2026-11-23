@@ -1,8 +1,9 @@
 import { createSignal } from 'solid-js'
-import heroImg from './assets/hero.png'
-import solidLogo from './assets/solid.svg'
-import viteLogo from './assets/vite.svg'
 import './App.css'
+
+const heroImg = "./assets/hero.png";
+const solidLogo = "./assets/solid.svg"
+const viteLogo = "./assets/vite.svg"
 
 function App() {
   const [count, setCount] = createSignal(0)

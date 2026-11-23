@@ -21,7 +21,7 @@ impl Device {
     pub fn new(name: &str) -> Result<Self, Box<dyn Error>> {
         let mut keys = AttributeSet::new();
         keys.insert(KeyCode::BTN_SOUTH); // Usually 'A' / Cross
-        keys.insert(KeyCode::BTN_EAST);  // Usually 'B' / Circle
+        keys.insert(KeyCode::BTN_EAST); // Usually 'B' / Circle
 
         let device = VirtualDevice::builder()?
             .name(name)

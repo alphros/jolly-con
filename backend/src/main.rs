@@ -9,15 +9,16 @@ use actix_web::{
     http::{self},
     web::{self},
 };
-use mime_guess;
-use rust_embed::Embed;
+// use mime_guess;
 use serde::Serialize;
 use serde_json;
+use vite_rs::Embed;
 mod device;
 mod websocket;
 
 #[derive(Embed)]
-#[folder = "web/dist/"]
+#[root = "./web"]
+#[output = "dist"]
 struct Asset;
 
 #[derive(Serialize)]
@@ -27,34 +28,30 @@ struct EventPayload {
     terminate: bool,
 }
 
-// const DEFAULT_PORT: u16 = 8384;
+const DEFAULT_PORT: u16 = 8080;
 const DEFAULT_IP: &str = "127.0.0.1";
 
-#[get("/")]
-async fn index() -> impl Responder {
-    match Asset::get("index.html") {
-        Some(content) => match std::str::from_utf8(content.data.as_ref()) {
-            Ok(html) => HttpResponse::Ok()
-                .content_type("text/html; charset=utf-8")
-                .body(html.to_string()),
-            Err(_) => HttpResponse::InternalServerError().body("Invalid UTF-8 in index.html"),
-        },
-        None => HttpResponse::NotFound().body("index.html not found"),
-    }
-}
+#[get("/{path:.*}")]
+async fn http_path(req: HttpRequest) -> actix_web::Result<impl Responder> {
+    let raw_path = req.match_info().query("path");
+    let lookup_path = if raw_path.is_empty() {
+        "index.html"
+    } else {
+        raw_path
+    };
 
-#[get("/assets/{filename:.*}")]
-async fn asset(req: HttpRequest) -> actix_web::Result<impl Responder> {
-    let filename = req.match_info().query("filename");
-    let path = "assets/".to_string() + filename;
-    match Asset::get(path.as_str()) {
+    let file = Asset::get(lookup_path).or_else(|| {
+        let prefixed = format!("assets/{lookup_path}");
+        Asset::get(&prefixed)
+    });
+
+    match file {
         Some(content) => {
-            let mime = mime_guess::from_path(path.as_str()).first_or_octet_stream();
-            Ok(HttpResponse::Ok()
-                .content_type(mime.as_ref())
-                .body(content.data.into_owned()))
+            let mime = content.content_type;
+
+            Ok(HttpResponse::Ok().content_type(mime).body(content.bytes))
         }
-        None => Err(ErrorNotFound("Asset not found")),
+        None => Err(ErrorNotFound("Not found")),
     }
 }
 
@@ -67,22 +64,27 @@ fn print_error(error: String) {
 
     if let Ok(err_str) = serde_json::to_string(&err_obj) {
         eprintln!("{}", err_str);
+
+        #[cfg(not(debug_assertions))]
+        std::process::exit(1);
     }
 }
 
 async fn start_server() -> io::Result<()> {
     // let device = device::Device::new("Jolly-Con Controller");
     // let device2 = device::Device::new("Jolly-Con Controller");
+    #[cfg(debug_assertions)]
+    let _guard = Asset::start_dev_server(true);
 
     let port = std::env::var("SERVER_PORT")
         .ok()
         .and_then(|val| val.parse::<u16>().ok())
         .unwrap_or_else(|| {
             print_error("Invalid port number specified.".to_string());
-            0
+            DEFAULT_PORT
         });
 
-    if (port <= 0) {
+    if port <= 0 {
         print_error("Invalid port number specified.".to_string());
     }
 
@@ -100,11 +102,11 @@ async fn start_server() -> io::Result<()> {
             ])
             .allowed_methods(vec!["GET", "POST"])
             .allow_any_origin();
+
         App::new()
             .wrap(cors)
-            .service(index)
-            .service(asset)
             .route("/ws", web::get().to(websocket::handler))
+            .service(http_path)
     })
     .keep_alive(None)
     .bind((ip, port))?;
@@ -129,9 +131,13 @@ async fn start_server() -> io::Result<()> {
 async fn main() {
     if let Err(err) = start_server().await {
         if err.kind() == io::ErrorKind::AddrInUse {
-            print_error("Port is already in use. Please specify a different port.".to_string());
-        } else {
-            print_error(err.to_string());
+            print_error("Port is already in use.".to_string());
+        } 
+        else if err.kind() == io::ErrorKind::PermissionDenied {
+            print_error("Try different port/address.".to_string());
+        } 
+        else {
+            print_error(format!("{} {}", err.kind().to_string(), err.to_string()));
         }
 
         std::process::exit(1);
