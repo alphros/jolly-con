@@ -1,6 +1,11 @@
 import { useEffect, useState } from "react";
 
-import { addEventListener, callable } from "@decky/api";
+import {
+    addEventListener,
+    callable,
+    removeEventListener,
+    toaster,
+} from "@decky/api";
 import { PanelSectionRow, ToggleField } from "@decky/ui";
 
 export interface ServerSwitchProps {
@@ -50,8 +55,16 @@ export default function ServerSwitch(props: ServerSwitchProps) {
             props.setStatus(status),
         );
 
+        const errorEvent = addEventListener("server_error", (err) =>
+            toaster.toast({
+                title: "Jolly-Con failed to start",
+                body: `${err}`,
+            }),
+        );
+
         return () => {
-            removeEventListener("status_event", statusEvent);
+            removeEventListener("server_status", statusEvent);
+            removeEventListener("server_error", errorEvent);
         };
     }, []);
 
@@ -70,7 +83,7 @@ export default function ServerSwitch(props: ServerSwitchProps) {
                 disabled={disabled}
                 onChange={changeEvent}
                 label="Enable Jolly-Con"
-                description="Avoid using this on public networks. Remember to switch off when not in use!"
+                description="Avoid using this on public networks. Switch off when not in use!"
             ></ToggleField>
         </PanelSectionRow>
     );

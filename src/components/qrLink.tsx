@@ -26,11 +26,12 @@ const qrStyle: React.CSSProperties = {
 interface QrLinkProps {}
 
 export default function QrLink(_props: QrLinkProps) {
-    const [addr] = useHookState(new Config("host_selected"));
+    const [addr] = useHookState(new Config("address"));
+    const [port] = useHookState(new Config("port"));
 
     const qrText = useMemo(() => {
-        return `http://${addr}:4321`;
-    }, [addr]);
+        return `http://${addr}:${port}`;
+    }, [addr, port]);
 
     return (
         <ButtonItem layout="below">

@@ -17,7 +17,7 @@ const getIpList = callable<[], string[]>("fetch_iplist");
 export default function HostSelect(_props: HostSelectProps) {
     const [options, setOptions] = useState<DropdownOption[]>([]);
     const [addr, setAddr, initValue] = useHookState(
-        new Config("host_selected"),
+        new Config("address"),
     );
 
     useEffect(() => {
@@ -58,9 +58,8 @@ export default function HostSelect(_props: HostSelectProps) {
 
     return (
         <PanelSectionRow>
-            <DialogLabel>Local Area Network (LAN)</DialogLabel>
+            Local Area Network (LAN)
             <Dropdown
-                menuLabel="Address"
                 onChange={change}
                 rgOptions={options}
                 selectedOption={addr}

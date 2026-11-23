@@ -1,10 +1,16 @@
-import { PanelSection, PanelSectionRow, staticClasses } from "@decky/ui";
+import {
+	ErrorBoundary,
+	PanelSection,
+	PanelSectionRow,
+	staticClasses,
+} from "@decky/ui";
 import { addEventListener, callable, definePlugin } from "@decky/api";
 import { FaGamepad } from "react-icons/fa";
 import ServerSwitch from "./components/serverSwitch";
 import { useEffect, useMemo, useState } from "react";
 import HostSelect from "./components/hostSelect";
 import QrLink from "./components/qrLink";
+import PortField from "./components/portField";
 
 const getActiveProcs = callable<[], number>("fetch_processes");
 
@@ -37,8 +43,9 @@ function Content() {
 		}
 		return (
 			<>
-				<center>Enable Jolly-Con to start!</center>
+				<h3>Configurations</h3>
 				<HostSelect></HostSelect>
+				<PortField></PortField>
 			</>
 		);
 	}, [status]);
@@ -60,7 +67,11 @@ export default definePlugin(() => {
 		// The element displayed at the top of your plugin's menu
 		titleView: <div className={staticClasses.Title}>Jolly-Con</div>,
 		// The content of your plugin's menu
-		content: <Content />,
+		content: (
+			<ErrorBoundary>
+				<Content />
+			</ErrorBoundary>
+		),
 		// The icon displayed in the plugin list
 		icon: (
 			<>

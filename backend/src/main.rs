@@ -1,3 +1,5 @@
+use std::io;
+
 // use actix_cors::Cors;
 use actix_cors::Cors;
 use actix_web::{
@@ -5,10 +7,12 @@ use actix_web::{
     error::ErrorNotFound,
     get,
     http::{self},
-    web,
+    web::{self},
 };
 use mime_guess;
 use rust_embed::Embed;
+use serde::Serialize;
+use serde_json;
 mod device;
 mod websocket;
 
@@ -16,7 +20,15 @@ mod websocket;
 #[folder = "web/dist/"]
 struct Asset;
 
-const DEFAULT_PORT: u16 = 8384;
+#[derive(Serialize)]
+struct EventPayload {
+    event: String,
+    msg: String,
+    terminate: bool,
+}
+
+// const DEFAULT_PORT: u16 = 8384;
+const DEFAULT_IP: &str = "127.0.0.1";
 
 #[get("/")]
 async fn index() -> impl Responder {
@@ -46,14 +58,37 @@ async fn asset(req: HttpRequest) -> actix_web::Result<impl Responder> {
     }
 }
 
-#[actix_web::main]
-async fn main() -> std::io::Result<()> {
+fn print_error(error: String) {
+    let err_obj = EventPayload {
+        event: "error".to_string(),
+        msg: error,
+        terminate: true,
+    };
+
+    if let Ok(err_str) = serde_json::to_string(&err_obj) {
+        eprintln!("{}", err_str);
+    }
+}
+
+async fn start_server() -> io::Result<()> {
     // let device = device::Device::new("Jolly-Con Controller");
     // let device2 = device::Device::new("Jolly-Con Controller");
 
-    let port = match std::env::var("SERVER_PORT") {
-        Ok(val) => val.parse().unwrap_or(DEFAULT_PORT),
-        Err(_) => DEFAULT_PORT,
+    let port = std::env::var("SERVER_PORT")
+        .ok()
+        .and_then(|val| val.parse::<u16>().ok())
+        .unwrap_or_else(|| {
+            print_error("Invalid port number specified.".to_string());
+            0
+        });
+
+    if (port <= 0) {
+        print_error("Invalid port number specified.".to_string());
+    }
+
+    let ip = match std::env::var("SERVER_IP") {
+        Ok(val) => val.to_owned(),
+        Err(_) => DEFAULT_IP.to_string(),
     };
 
     let server = HttpServer::new(|| {
@@ -72,16 +107,33 @@ async fn main() -> std::io::Result<()> {
             .route("/ws", web::get().to(websocket::handler))
     })
     .keep_alive(None)
-    .bind(("0.0.0.0", port))?;
+    .bind((ip, port))?;
 
-    println!(
-        r#"{{"event":"server_status","msg":"started","port":{}}}"#,
-        port
-    );
-    println!(
-        r#"{{"event":"log","msg":"Server started on port {}."}}"#,
-        port
-    );
+    let status = EventPayload {
+        event: "server_status".to_string(),
+        msg: "started".to_string(),
+        terminate: false,
+    };
+    let log = EventPayload {
+        event: "log".to_string(),
+        msg: format!("Server started on port {}.", port).to_string(),
+        terminate: false,
+    };
+    println!("{}", serde_json::to_string(&status)?);
+    println!("{}", serde_json::to_string(&log)?);
 
     server.run().await
+}
+
+#[actix_web::main]
+async fn main() {
+    if let Err(err) = start_server().await {
+        if err.kind() == io::ErrorKind::AddrInUse {
+            print_error("Port is already in use. Please specify a different port.".to_string());
+        } else {
+            print_error(err.to_string());
+        }
+
+        std::process::exit(1);
+    }
 }

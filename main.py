@@ -8,9 +8,11 @@ import signal
 
 BIN_NAME = "jolly-con-rs"
 
+CONFIG_DEFAULT = {"address": "", "port": "8084"}
+
 
 class Plugin:
-    config = {}
+    config = CONFIG_DEFAULT
 
     server_proc = None
     running_proc: list[psutil.Process] = []
@@ -118,11 +120,16 @@ class Plugin:
                     if obj["event"] == "server_status" and "msg" in obj:
                         await decky.emit("server_status", obj["msg"])
 
+                    if obj["event"] == "error":
+                        decky.logger.error(obj["msg"])
+                        await decky.emit("server_error", obj["msg"])
+                        await self.stop_server()
+
             except Exception as e:
-                if text.lower().find("error") > -1:
-                    decky.logger.error(text)
-                else:
-                    decky.logger.info(f"{e} {text}")
+                # if text.lower().find("error") > -1:
+                #     decky.logger.error(text)
+                # else:
+                decky.logger.info(f"{e} {text}")
 
     async def start_server(self):
         try:
@@ -132,7 +139,8 @@ class Plugin:
             bin_path = os.path.join(decky.DECKY_PLUGIN_DIR, "bin", BIN_NAME)
             env = os.environ.copy()
 
-            env["SERVER_PORT"] = "4321"
+            env["SERVER_PORT"] = self.config["port"]
+            env["SERVER_IP"] = self.config["address"]
             env["BINARY_NAME"] = BIN_NAME
 
             decky.logger.info(f"Starting server from {env["SERVER_PORT"]}...")
@@ -163,6 +171,7 @@ class Plugin:
 
         except Exception as e:
             decky.logger.error(f"Error starting server: {e}")
+            await self.stop_server()
 
     async def stop_server(self, emit=True):
         if emit:
