@@ -1,6 +1,5 @@
 import { callable } from "@decky/api";
 import {
-    DialogLabel,
     Dropdown,
     DropdownOption,
     PanelSectionRow,

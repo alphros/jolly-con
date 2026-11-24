@@ -36,17 +36,17 @@ function Content() {
 	const serverSection = useMemo(() => {
 		if (status == "started") {
 			return (
-				<>
+				<PanelSection>
 					<QrLink></QrLink>
-				</>
+				</PanelSection>
 			);
 		}
 		return (
-			<>
+			<PanelSection>
 				<h3>Configurations</h3>
 				<HostSelect></HostSelect>
 				<PortField></PortField>
-			</>
+			</PanelSection>
 		);
 	}, [status]);
 

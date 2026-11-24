@@ -18,11 +18,6 @@ const startServer = callable<[], void>("start_server");
 const stopServer = callable<[], void>("stop_server");
 const getActiveProcs = callable<[], number>("fetch_processes");
 
-const toastStyle: React.CSSProperties = {
-    wordWrap: "break-word",
-    textWrap: "pretty",
-};
-
 export default function ServerSwitch(props: ServerSwitchProps) {
     const [checked, setChecked] = useState<boolean>(false);
     const [disabled, setDisabled] = useState<boolean>(false);
