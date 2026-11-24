@@ -1,20 +1,20 @@
 {
-  "name": "jolly-con-web",
+  "name": "pixijs-typescript-vite-template",
   "private": true,
-  "version": "0.0.0",
+  "version": "0.1.4",
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc -b && vite build",
+    "build": "tsc && vite build",
     "preview": "vite preview"
   },
-  "dependencies": {
-    "solid-js": "^1.9.18"
-  },
   "devDependencies": {
-    "@types/node": "^24.19.2",
-    "typescript": "~7.0.2",
-    "vite": "^8.3.6",
-    "vite-plugin-solid": "^2.11.15"
+    "typescript": "5.9.2",
+    "vite": "6.3.6"
+  },
+  "dependencies": {
+    "@pixi/gif": "3.0.1",
+    "@pixi/sound": "6.0.1",
+    "pixi.js": "8.13.2"
   }
 }
