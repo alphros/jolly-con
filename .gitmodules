@@ -1,3 +1,0 @@
-[submodule "backend/web"]
-	path = backend/web
-	url = git@github.com:alphros/jolly-con-web.git
