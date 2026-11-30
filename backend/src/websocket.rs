@@ -1,43 +1,109 @@
-use actix_web::{rt, web, Error, HttpRequest, HttpResponse};
-use actix_ws::AggregatedMessage;
-use futures_util::StreamExt as _;
+use std::{collections::HashMap, sync::Arc, time::Duration};
 
-pub async fn handler(req: HttpRequest, stream: web::Payload) -> Result<HttpResponse, Error> {
-    let (res, mut session, stream) = actix_ws::handle(&req, stream)?;
+use actix_web::{HttpResponse, get, web};
+use actix_ws::{AggregatedMessage, WebSocket};
+use tokio::{sync::Mutex, task::spawn_local, time::interval};
+use unique_id::{Generator, string::StringGenerator};
 
-    let mut stream = stream
-        .aggregate_continuations()
-        // aggregate continuation frames up to 1MiB
-        .max_continuation_size(2_usize.pow(20));
+use crate::websocket::device::DeviceTrait;
 
-    // start task but don't wait for it
-    rt::spawn(async move {
-        // receive messages from websocket
-        while let Some(msg) = stream.next().await {
-            match msg {
-                Ok(AggregatedMessage::Text(text)) => {
-                    // echo text message
-                    let tmp: &web::Bytes = &text.into_bytes();
-                    let str = str::from_utf8(tmp).unwrap();
-                    let joined = [str, "replied"].join(" ");
-                    session.text(joined).await.unwrap();
-                }
+mod device;
 
-                Ok(AggregatedMessage::Binary(bin)) => {
-                    // echo binary message
-                    session.binary(bin).await.unwrap();
-                }
+pub type Sessions = Arc<Mutex<HashMap<String, device::Device>>>;
 
-                Ok(AggregatedMessage::Ping(msg)) => {
-                    // respond to PING frame with PONG frame
-                    session.pong(&msg).await.unwrap();
-                }
+#[get("/ws")]
+async fn ws(
+    sessions: web::Data<Sessions>,
+    WebSocket {
+        response,
+        mut session,
+        mut stream,
+    }: WebSocket,
+) -> HttpResponse {
+    let sessions = sessions.get_ref().clone();
 
-                _ => {}
-            }
+    spawn_local(async move {
+        let id = StringGenerator::default().next_id();
+        let mut interval = interval(Duration::from_secs(5));
+
+        {
+            let mut map = sessions.lock().await;
+            map.insert(id.clone(), device::Device::new("Jolly-Con").unwrap());
         }
+
+        run_session(&sessions, &id, &mut session, &mut stream, &mut interval).await;
+
+        let mut map = sessions.lock().await;
+        map.remove(&id);
     });
 
-    // respond immediately with response connected to WS session
-    Ok(res)
+    response
+}
+
+async fn run_session(
+    sessions: &Sessions,
+    id: &str,
+    session: &mut actix_ws::Session,
+    stream: &mut actix_ws::AggregatedMessageStream,
+    interval: &mut tokio::time::Interval,
+) {
+    loop {
+        let message = tokio::select! {
+            message = stream.recv() => message,
+            _ = interval.tick() => {
+                if session.ping(b"").await.is_err() {
+                    return;
+                }
+                continue;
+            }
+        };
+
+        let Some(Ok(message)) = message else {
+            break;
+        };
+
+        match message {
+            AggregatedMessage::Text(text) => {
+                let reply = {
+                    let mut map = sessions.lock().await;
+                    if let Some(dev) = map.get_mut(id) {
+                        format!("[{id}] {}: {text}", dev.name)
+                    } else {
+                        return;
+                    }
+                };
+
+                if session.text(reply).await.is_err() {
+                    return;
+                }
+            }
+
+            AggregatedMessage::Binary(bin) => {
+                {
+                    let mut map = sessions.lock().await;
+                    if let Some(dev) = map.get_mut(id) {
+                        dev.parse_bytes(bin.clone()).unwrap();
+                        let _ = dev;
+                    }
+                }
+
+                if session.binary(bin).await.is_err() {
+                    return;
+                }
+            }
+
+            AggregatedMessage::Ping(bytes) => {
+                let _ = session.pong(&bytes).await;
+            }
+
+            AggregatedMessage::Close(reason) => {
+                let _ = session.clone().close(reason).await;
+                return;
+            }
+
+            _ => {}
+        }
+    }
+
+    let _ = session.clone().close(None).await;
 }

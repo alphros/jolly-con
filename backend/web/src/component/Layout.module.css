@@ -1,0 +1,9 @@
+.left-panel {
+    height: 100vh;
+    transform-origin: top left;
+}
+
+.right-panel {
+    height: 100vh;
+    transform-origin: top right;
+}

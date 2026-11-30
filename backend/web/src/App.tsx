@@ -1,9 +1,6 @@
-import { createEffect, createSignal, onCleanup, onMount } from "solid-js";
-import Analog from "./component/control/Analog";
-import Button from "./component/control/Button";
-import DPad from "./component/control/DPad";
+import { createSignal, onCleanup, onMount } from "solid-js";
 import { cursorPos, setCursorPos } from "./util/touchHandler";
-import { buttonAsBytes, buttonBytes } from "./util/buttonSchema";
+import Layout from "./component/Layout";
 
 function App() {
 	const [isMouseDown, setIsMouseDown] = createSignal(false);
@@ -15,12 +12,14 @@ function App() {
 
 		if (ev.type == `touchstart`) {
 			[...touches].forEach((item) => {
-				setCursorPos(item.identifier, {
-					x: item.pageX,
-					y: item.pageY,
-					startX: item.pageX,
-					startY: item.pageY,
-				});
+				if (!cursorPos[item.identifier]) {
+					setCursorPos(item.identifier, {
+						x: item.pageX,
+						y: item.pageY,
+						startX: item.pageX,
+						startY: item.pageY,
+					});
+				}
 			});
 		}
 		if (ev.type == `touchmove`) {
@@ -55,11 +54,33 @@ function App() {
 		}
 	};
 
-	createEffect(() => {
-		buttonAsBytes();
-	});
+	// createEffect(() => {
+	// 	packControllerBytes();
+	// });
+
+	// const send = (bytes: Uint8Array) => {
+	// 	if (websocket && websocket.isReady) {
+	// 		websocket.send(bytes);
+	// 	}
+	// };
+
+	// createEffect(
+	// 	on([buttonBytes[0]], () => {
+	// 		// if (websocket() && websocket().readyState == websocket().OPEN) {
+	// 		// 	websocket().send(buttonBytes[0]() as BufferSource);
+	// 		// }
+
+	// 		if (websocket && websocket.isReady) {
+	// 			websocket.send(buttonBytes[0]());
+	// 		}
+
+	// 		// websocket().send("test");
+	// 	}),
+	// );
 
 	onMount(() => {
+		// websocket().binaryType = "arraybuffer";
+
 		["touchstart", "touchmove", "touchend"].forEach((eventName) => {
 			const name = eventName as "touchstart" | "touchmove" | "touchend";
 			window.addEventListener(name, updateTouch, { passive: false });
@@ -85,16 +106,8 @@ function App() {
 
 	return (
 		<div>
-			{JSON.stringify(cursorPos)}
-			<br />
-			{buttonBytes[0]().toString(2).padStart(24, "0")} {buttonBytes[0]()}
-			{/* <div class="button"> Hello world!</div> */}
-			<DPad></DPad>
-			<Analog stickType="stickL"></Analog>
-			<Button buttonType="a"></Button>
-			<Button buttonType="b"></Button>
-			<Button buttonType="x"></Button>
-			<Button buttonType="y"></Button>
+			{/* {JSON.stringify(cursorPos)} */}
+			<Layout></Layout>
 		</div>
 	);
 }

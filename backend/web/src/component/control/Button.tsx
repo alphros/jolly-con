@@ -1,11 +1,12 @@
-import { createEffect, type Component, type JSX } from "solid-js";
-import { buttonValues, type ButtonTypes } from "../../util/buttonSchema";
+import { createEffect, createSignal, type Component, type JSX } from "solid-js";
 import { cursorPos } from "../../util/touchHandler";
+import { InputAction, setInput, type InputType } from "../../util/inputManager";
 
 const button = "./assets/button.svg";
 
 interface ButtonProps {
-    buttonType: ButtonTypes;
+    inputType: InputType;
+    send: (bytes: Uint8Array) => any;
 }
 
 const Button: Component<ButtonProps> = (props: ButtonProps) => {
@@ -19,6 +20,7 @@ const Button: Component<ButtonProps> = (props: ButtonProps) => {
         padding: 0,
     };
 
+    const [isPressed, setIsPressed] = createSignal(false);
     const imgStyle: JSX.CSSProperties = {};
 
     let imgElem!: HTMLImageElement;
@@ -44,7 +46,18 @@ const Button: Component<ButtonProps> = (props: ButtonProps) => {
             }
         }
 
-        buttonValues[1](props.buttonType, isPressed);
+        // buttonValues[1](props.buttonType, isPressed);
+        setIsPressed(isPressed);
+    });
+
+    createEffect(() => {
+        // console.log(`Pressed ${props.inputType}`)
+        props.send(
+            setInput(
+                props.inputType,
+                isPressed() ? InputAction.PRESSED : InputAction.RELEASED,
+            ),
+        );
     });
 
     return (

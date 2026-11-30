@@ -1,10 +1,18 @@
 import { createEffect, createSignal, type Component, type JSX } from "solid-js";
 import { cursorPos } from "../../util/touchHandler";
-import { buttonValues } from "../../util/buttonSchema";
+import { InputAction, InputType, setInput } from "../../util/inputManager";
 
 const dpad = "./assets/dpad.svg";
 
-const DPad: Component<{}> = (props) => {
+interface DPadProps {
+    inputTypeUp: InputType;
+    inputTypeDown: InputType;
+    inputTypeLeft: InputType;
+    inputTypeRight: InputType;
+    send: (val: Uint8Array) => any;
+}
+
+const DPad: Component<DPadProps> = (props: DPadProps) => {
     const divStyle: JSX.CSSProperties = {
         perspective: "10cm",
         width: "fit-content",
@@ -13,8 +21,16 @@ const DPad: Component<{}> = (props) => {
         flex: "1 1 auto",
         "transform-origin": "center",
         border: "red 1px solid",
+        "border-radius": "100%",
         padding: 0,
     };
+
+    const [isUpPressed, isDownPressed, isLeftPressed, isRightPressed] = [
+        createSignal(false),
+        createSignal(false),
+        createSignal(false),
+        createSignal(false),
+    ];
 
     const imgStyle: JSX.CSSProperties = {
         // transform: "rotateZ(0deg) rotateX(0deg)",
@@ -36,10 +52,7 @@ const DPad: Component<{}> = (props) => {
     createEffect(() => {
         const boundbox = divElem.getBoundingClientRect();
 
-        buttonValues[1]("dpadU", false);
-        buttonValues[1]("dpadD", false);
-        buttonValues[1]("dpadL", false);
-        buttonValues[1]("dpadR", false);
+        let [u, d, l, r] = [false, false, false, false];
 
         for (const key in cursorPos) {
             const pos = cursorPos[key];
@@ -68,13 +81,36 @@ const DPad: Component<{}> = (props) => {
                     Math.floor((y / sizeY) * 3.0),
                 ];
 
-                buttonValues[1]("dpadU", y < 0);
-                buttonValues[1]("dpadD", y > 0);
-                buttonValues[1]("dpadL", x < 0);
-                buttonValues[1]("dpadR", x > 0);
+                [u, d, l, r] = [y < 0, y > 0, x < 0, x > 0];
+
                 break;
             }
         }
+
+        // buttonValues[1]("dpadU", u);
+        // buttonValues[1]("dpadD", d);
+        // buttonValues[1]("dpadL", l);
+        // buttonValues[1]("dpadR", r);
+        isUpPressed[1](u);
+        isDownPressed[1](d);
+        isLeftPressed[1](l);
+        isRightPressed[1](r);
+    });
+
+    [
+        { type: props.inputTypeUp, signal: isUpPressed[0] },
+        { type: props.inputTypeDown, signal: isDownPressed[0] },
+        { type: props.inputTypeLeft, signal: isLeftPressed[0] },
+        { type: props.inputTypeRight, signal: isRightPressed[0] },
+    ].forEach((set) => {
+        createEffect(() => {
+            props.send(
+                setInput(
+                    set.type,
+                    set.signal() ? InputAction.PRESSED : InputAction.RELEASED,
+                ),
+            );
+        });
     });
 
     return (
