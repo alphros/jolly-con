@@ -1,9 +1,8 @@
-import { For, type Component, type JSX, type JSXElement } from "solid-js";
+import { type Component, type JSX } from "solid-js";
 import Button from "./control/Button";
 import { InputType } from "../util/inputManager";
 
 export interface IGridLayoutProps {
-    children: JSXElement[];
     send: (val: Uint8Array) => any;
 }
 
@@ -18,13 +17,29 @@ const FaceBtnGridLayout: Component<IGridLayoutProps> = (
     return (
         <div style={divStyle}>
             &nbsp;
-            <Button inputType={InputType.Y} send={props.send}></Button>
+            <Button
+                inputType={InputType.Y}
+                image="ybtn.svg"
+                update={props.send}
+            ></Button>
             &nbsp;
-            <Button inputType={InputType.X} send={props.send}></Button>
+            <Button
+                inputType={InputType.X}
+                image="xbtn.svg"
+                update={props.send}
+            ></Button>
             &nbsp;
-            <Button inputType={InputType.B} send={props.send}></Button>
+            <Button
+                inputType={InputType.B}
+                image="bbtn.svg"
+                update={props.send}
+            ></Button>
             &nbsp;
-            <Button inputType={InputType.A} send={props.send}></Button>
+            <Button
+                inputType={InputType.A}
+                image="abtn.svg"
+                update={props.send}
+            ></Button>
             &nbsp;
         </div>
     );

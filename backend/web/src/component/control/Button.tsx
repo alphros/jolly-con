@@ -1,27 +1,44 @@
-import { createEffect, createSignal, type Component, type JSX } from "solid-js";
+import {
+    createEffect,
+    createMemo,
+    createSignal,
+    type Component,
+    type JSX,
+} from "solid-js";
 import { cursorPos } from "../../util/touchHandler";
 import { InputAction, setInput, type InputType } from "../../util/inputManager";
 
-const button = "./assets/button.svg";
+// const button = "./assets/button.svg";
 
-interface ButtonProps {
+interface IButtonProps {
     inputType: InputType;
-    send: (bytes: Uint8Array) => any;
+    image?: string;
+    update: (bytes: Uint8Array) => any;
+    strict?: boolean;
 }
 
-const Button: Component<ButtonProps> = (props: ButtonProps) => {
+const Button: Component<IButtonProps> = (props: IButtonProps) => {
     const divStyle: JSX.CSSProperties = {
         width: "fit-content",
         height: "fit-content",
         display: "flex",
         flex: "1 1 auto",
         "transform-origin": "center",
-        border: "red 1px solid",
+        // border: "red 1px solid",
         padding: 0,
     };
 
     const [isPressed, setIsPressed] = createSignal(false);
-    const imgStyle: JSX.CSSProperties = {};
+    const imgStyle = createMemo(() => {
+        const style: JSX.CSSProperties = {
+            "transform-origin": "center",
+            transition: "scale 0.1s ease-out",
+        };
+
+        style.scale = isPressed() ? "0.9" : "1";
+
+        return style;
+    });
 
     let imgElem!: HTMLImageElement;
     let divElem!: HTMLDivElement;
@@ -33,26 +50,30 @@ const Button: Component<ButtonProps> = (props: ButtonProps) => {
     createEffect(() => {
         const boundbox = divElem.getBoundingClientRect();
 
-        let isPressed = false;
+        let isCurrentPressed = false;
         for (const key in cursorPos) {
             const pos = cursorPos[key];
 
+            const [chkX, chkY] = props.strict
+                ? [pos.startX, pos.startY]
+                : [pos.x, pos.y];
+
             if (
-                isWithin(pos.x, boundbox.left, boundbox.right) &&
-                isWithin(pos.y, boundbox.top, boundbox.bottom)
+                isWithin(chkX, boundbox.left, boundbox.right) &&
+                isWithin(chkY, boundbox.top, boundbox.bottom)
             ) {
-                isPressed = true;
+                isCurrentPressed = true;
                 break;
             }
         }
 
         // buttonValues[1](props.buttonType, isPressed);
-        setIsPressed(isPressed);
+        setIsPressed(isCurrentPressed);
     });
 
     createEffect(() => {
         // console.log(`Pressed ${props.inputType}`)
-        props.send(
+        props.update(
             setInput(
                 props.inputType,
                 isPressed() ? InputAction.PRESSED : InputAction.RELEASED,
@@ -60,9 +81,23 @@ const Button: Component<ButtonProps> = (props: ButtonProps) => {
         );
     });
 
+    const intervalToggle = () => {
+        setIsPressed(!isPressed());
+    };
+
     return (
-        <div ref={divElem} style={divStyle}>
-            <img ref={imgElem} src={button} style={imgStyle}></img>
+        <div
+            ref={divElem}
+            style={divStyle}
+            oncontextmenu={() => {
+                setInterval(intervalToggle, 20);
+            }}
+        >
+            <img
+                ref={imgElem}
+                src={`./assets/${props.image ?? "button.svg"}`}
+                style={imgStyle()}
+            ></img>
         </div>
     );
 };

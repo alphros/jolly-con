@@ -17,7 +17,6 @@ const Positioner: Component<IPositionerProps> = (props: IPositionerProps) => {
         const tmp: JSX.CSSProperties = {
             position: "absolute",
             top: `${props.y}px`,
-            "min-width": "300px",
         };
 
         if (props.isRight) {

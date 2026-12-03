@@ -1,9 +1,11 @@
 use bytes::Bytes;
 use evdev::{
-    AbsInfo, AbsoluteAxisCode, AttributeSet, BusType, InputEvent, InputId, KeyCode, UinputAbsSetup,
-    uinput::VirtualDevice,
+    AbsInfo, AbsoluteAxisCode, AttributeSet, BusType, EventType, InputEvent, InputId, KeyCode,
+    UinputAbsSetup, uinput::VirtualDevice,
 };
 use std::error::Error;
+
+use crate::websocket::device;
 
 const ACTION_PRESSED: u8 = 1;
 const ACTION_RELEASED: u8 = 2;
@@ -17,34 +19,55 @@ pub enum InputType {
     DpadR = 3,
     A = 4,
     B = 5,
-    Y = 6,
-    X = 7,
+    X = 6,
+    Y = 7,
     L1 = 8,
     R1 = 9,
     L3 = 10,
     R3 = 11,
     Select = 12,
     Start = 13,
-    StickLx = 14,
-    StickLy = 15,
-    StickRx = 16,
-    StickRy = 17,
+    Mode = 14,
+    StickLx = 15,
+    StickLy = 16,
+    StickRx = 17,
+    StickRy = 18,
+    TriggerL = 19,
+    TriggerR = 20,
 }
 
 impl TryFrom<u8> for InputType {
     type Error = ();
 
-    fn try_from(v: u8) -> Result<Self, ()> {
-        if v <= Self::StickRy as u8 {
-            // SAFETY: every discriminant in 0..=17 is a valid variant of `InputType`.
-            Ok(unsafe { std::mem::transmute::<u8, Self>(v) })
-        } else {
-            Err(())
+    fn try_from(v: u8) -> Result<Self, Self::Error> {
+        match v {
+            0 => Ok(Self::DpadU),
+            1 => Ok(Self::DpadD),
+            2 => Ok(Self::DpadL),
+            3 => Ok(Self::DpadR),
+            4 => Ok(Self::A),
+            5 => Ok(Self::B),
+            6 => Ok(Self::X),
+            7 => Ok(Self::Y),
+            8 => Ok(Self::L1),
+            9 => Ok(Self::R1),
+            10 => Ok(Self::L3),
+            11 => Ok(Self::R3),
+            12 => Ok(Self::Select),
+            13 => Ok(Self::Start),
+            14 => Ok(Self::Mode),
+            15 => Ok(Self::StickLx),
+            16 => Ok(Self::StickLy),
+            17 => Ok(Self::StickRx),
+            18 => Ok(Self::StickRy),
+            19 => Ok(Self::TriggerL),
+            20 => Ok(Self::TriggerR),
+            _ => Err(()),
         }
     }
 }
 
-pub const INPUT_TYPE_TO_KEYCODE: [Option<KeyCode>; 18] = [
+pub const INPUT_TYPE_TO_KEYCODE: [Option<KeyCode>; 21] = [
     Some(KeyCode::BTN_DPAD_UP),    // 0
     Some(KeyCode::BTN_DPAD_DOWN),  // 1
     Some(KeyCode::BTN_DPAD_LEFT),  // 2
@@ -59,17 +82,22 @@ pub const INPUT_TYPE_TO_KEYCODE: [Option<KeyCode>; 18] = [
     Some(KeyCode::BTN_THUMBR),     // 11
     Some(KeyCode::BTN_SELECT),     // 12
     Some(KeyCode::BTN_START),      // 13
-    None,                          // 14: StickLx
-    None,                          // 15: StickLy
-    None,                          // 16: StickRx
-    None,                          // 17: StickRy
+    Some(KeyCode::BTN_MODE),       // 14
+    None,                          // 15: StickLx
+    None,                          // 16: StickLy
+    None,                          // 17: StickRx
+    None,                          // 18: StickRy
+    None,                          // 19: TriggerL
+    None,                          // 20: TriggerR
 ];
 
-pub const STICK_AXES: [(InputType, AbsoluteAxisCode); 4] = [
+pub const STICK_AXES: [(InputType, AbsoluteAxisCode); 6] = [
     (InputType::StickLx, AbsoluteAxisCode::ABS_X),
     (InputType::StickLy, AbsoluteAxisCode::ABS_Y),
     (InputType::StickRx, AbsoluteAxisCode::ABS_RX),
     (InputType::StickRy, AbsoluteAxisCode::ABS_RY),
+    (InputType::TriggerL, AbsoluteAxisCode::ABS_Z),
+    (InputType::TriggerR, AbsoluteAxisCode::ABS_RZ),
 ];
 
 pub struct Device {
@@ -81,17 +109,18 @@ pub trait DeviceTrait {
     fn new(name: &str) -> Result<Self, Box<dyn Error>>
     where
         Self: Sized;
+    fn scale_stick_i8_to_evdev(raw: i8, min: i32, max: i32) -> i32;
     fn parse_bytes(&mut self, bytes: Bytes) -> Result<(), Box<dyn Error>>;
 }
 
-fn read_signed_i32(tail: &[u8]) -> Option<i32> {
-    match tail.len() {
-        1 => Some(tail[0] as i8 as i32),
-        2 => Some(i16::from_le_bytes(tail.try_into().ok()?) as i32),
-        4 => Some(i32::from_le_bytes(tail.try_into().ok()?)),
-        _ => None,
-    }
-}
+// fn read_signed_i32(tail: &[u8]) -> Option<i32> {
+//     match tail.len() {
+//         1 => Some(tail[0] as i8 as i32),
+//         2 => Some(i16::from_le_bytes(tail.try_into().ok()?) as i32),
+//         4 => Some(i32::from_le_bytes(tail.try_into().ok()?)),
+//         _ => None,
+//     }
+// }
 
 impl DeviceTrait for Device {
     fn new(name: &str) -> Result<Self, Box<dyn Error>> {
@@ -103,7 +132,7 @@ impl DeviceTrait for Device {
         let abs_info = AbsInfo::new(0, i8::MIN as i32, i8::MAX as i32, 0, 4, 0);
         let mut builder = VirtualDevice::builder()?
             .name(name)
-            .input_id(InputId::new(BusType::BUS_VIRTUAL, 0x1209, 0xCADE, 1))
+            .input_id(InputId::new(BusType::BUS_VIRTUAL, 0x1207, 0xCADE, 1))
             .with_keys(&keys)?;
 
         for (_, axis) in STICK_AXES {
@@ -116,30 +145,48 @@ impl DeviceTrait for Device {
         })
     }
 
+    fn scale_stick_i8_to_evdev(raw: i8, min: i32, max: i32) -> i32 {
+        let clamped = (raw as i32).clamp(-127, 127);
+        let mid = (min + max) / 2;
+        let half_span = (max - min) / 2;
+        mid + (clamped * half_span) / 127
+    }
+
     fn parse_bytes(&mut self, bytes: Bytes) -> Result<(), Box<dyn Error>> {
-        let Some(&header) = bytes.first() else {
-            return Ok(());
-        };
+        let mut events_to_emit = Vec::new();
 
-        let Ok(input) = InputType::try_from(header & 0b0011_1111) else {
-            return Ok(());
-        };
-        let action = (header >> 6) & 0b11;
+        for chunk in bytes.chunks_exact(2) {
+            let header = chunk[0];
+            let payload = chunk[1];
+            // let action = (header >> 6) & 0b11;
+            let action = chunk[1];
 
-        if let Some((_, axis)) = STICK_AXES.iter().find(|(t, _)| *t == input) {
-            if let Some(val) = read_signed_i32(&bytes[1..]) {
-                // print!("Axis {val}");
-                self.device.emit(&[InputEvent::new(3, axis.0, val)])?;
-            }
-        } else if let Some(key) = INPUT_TYPE_TO_KEYCODE[input as usize] {
-            let val = match action {
-                ACTION_PRESSED => Some(1),
-                ACTION_RELEASED => Some(0),
-                _ => None,
+            let Ok(input) = InputType::try_from(header) else {
+                continue;
             };
-            if let Some(v) = val {
-                self.device.emit(&[InputEvent::new(1, key.0, v)])?;
+
+            if let Some((_, axis)) = STICK_AXES.iter().find(|(t, _)| *t == input) {
+                let raw_val = payload as i8;
+                // Replace min/max with your virtual device's ABS axis range
+                let val = device::Device::scale_stick_i8_to_evdev(raw_val, -128, 127);
+                // println!("{:#?} {:#?}", axis.0, raw_val);
+
+                events_to_emit.push(InputEvent::new(EventType::ABSOLUTE.0, axis.0, val));
+            } else if let Some(Some(key)) = INPUT_TYPE_TO_KEYCODE.get(input as usize) {
+                // println!("{:#?}", key);
+                let val = match action {
+                    ACTION_PRESSED => Some(1),
+                    ACTION_RELEASED => Some(0),
+                    _ => None,
+                };
+                if let Some(v) = val {
+                    events_to_emit.push(InputEvent::new(EventType::KEY.0, key.0, v));
+                }
             }
+        }
+
+        if !events_to_emit.is_empty() {
+            self.device.emit(&events_to_emit)?;
         }
 
         Ok(())

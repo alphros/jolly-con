@@ -5,49 +5,59 @@ import {
     type Component,
     type JSX,
 } from "solid-js";
-import { cursorPos, SCREEN_HEIGHT } from "../../util/touchHandler";
+import { cursorPos } from "../../util/touchHandler";
 import { InputAction, setInput, type InputType } from "../../util/inputManager";
 
 const analog = "./assets/analog.svg";
+const analogBg = "./assets/analogbg.svg";
 
-interface AnalogProps {
+interface IAnalogProps {
     inputTypeX: InputType;
     inputTypeY: InputType;
-    send: (val: Uint8Array) => any;
+    scale?: number;
+    update: (val: Uint8Array) => any;
 }
 
 const MAX_VALUE = 127;
 
-const Analog: Component<AnalogProps> = (props: AnalogProps) => {
+const Analog: Component<IAnalogProps> = (props: IAnalogProps) => {
     const divStyle: JSX.CSSProperties = {
         display: "flex",
         perspective: "5em",
         width: "fit-content",
         height: "fit-content",
         "transform-origin": "center",
-        border: "red 1px solid",
+        // border: "red 1px solid",
         "border-radius": "100%",
         padding: 0,
+        "background-image": `url(${analogBg})`,
+        "background-size": "100% 100%",
+        "background-clip": "none",
     };
 
     let divElem!: HTMLDivElement;
 
-    const stickX = createSignal(0);
-    const stickY = createSignal(0);
+    const [stickX, stickY] = [createSignal(0), createSignal(0)];
     const [valueX, valueY] = [createSignal(0), createSignal(0)];
 
     const imgStyle = createMemo((): JSX.CSSProperties => {
         const boundingbox = divElem?.getBoundingClientRect();
-        const scale = window.innerHeight / SCREEN_HEIGHT;
+        const scale = props.scale ?? 1;
+        // const scale = window.innerHeight / SCREEN_HEIGHT;
         const style: JSX.CSSProperties = {
             position: "relative",
-            left: stickX[0]() / scale + "px",
-            top: stickY[0]() / scale + "px",
+            left: stickX[0]() / 1.25 / scale + "px",
+            top: stickY[0]() / 1.25 / scale + "px",
         };
 
         if (boundingbox) {
-            style.transform = `rotateX(${(-stickY[0]() / boundingbox.height) * 60}deg)`;
-            style.transform += `rotateY(${(stickX[0]() / boundingbox.width) * 60}deg)`;
+            const x = -stickY[0]() / boundingbox.height;
+            const y = stickX[0]() / boundingbox.width;
+
+            style.transform = `rotateX(${x * 40}deg) `;
+            style.transform += `rotateY(${y * 40}deg)`;
+
+            style.scale = 1 - Math.sqrt(x * x + y * y) / 4;
         }
 
         style.transition =
@@ -63,12 +73,12 @@ const Analog: Component<AnalogProps> = (props: AnalogProps) => {
             ev.target as HTMLImageElement
         ).getBoundingClientRect();
 
-        const scale = window.innerHeight / SCREEN_HEIGHT;
+        const scale = props.scale ?? 1;
 
         divElem.style.paddingLeft =
-            divElem.style.paddingRight = `${boundbox.width / scale / 4.0}px`;
+            divElem.style.paddingRight = `${boundbox.width / scale / 2.0}px`;
         divElem.style.paddingTop =
-            divElem.style.paddingBottom = `${boundbox.height / scale / 4.0}px`;
+            divElem.style.paddingBottom = `${boundbox.height / scale / 2.0}px`;
     };
 
     const isWithin = (x: number, y: number, radius: number) => {
@@ -130,7 +140,7 @@ const Analog: Component<AnalogProps> = (props: AnalogProps) => {
         { type: props.inputTypeY, signal: valueY[0] },
     ].forEach((set) => {
         createEffect(() => {
-            props.send(setInput(set.type, InputAction.NEUTRAL, set.signal()));
+            props.update(setInput(set.type, InputAction.NEUTRAL, set.signal()));
         });
     });
 

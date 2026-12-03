@@ -54,30 +54,6 @@ function App() {
 		}
 	};
 
-	// createEffect(() => {
-	// 	packControllerBytes();
-	// });
-
-	// const send = (bytes: Uint8Array) => {
-	// 	if (websocket && websocket.isReady) {
-	// 		websocket.send(bytes);
-	// 	}
-	// };
-
-	// createEffect(
-	// 	on([buttonBytes[0]], () => {
-	// 		// if (websocket() && websocket().readyState == websocket().OPEN) {
-	// 		// 	websocket().send(buttonBytes[0]() as BufferSource);
-	// 		// }
-
-	// 		if (websocket && websocket.isReady) {
-	// 			websocket.send(buttonBytes[0]());
-	// 		}
-
-	// 		// websocket().send("test");
-	// 	}),
-	// );
-
 	onMount(() => {
 		// websocket().binaryType = "arraybuffer";
 

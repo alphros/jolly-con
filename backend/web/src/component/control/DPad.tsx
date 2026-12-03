@@ -1,26 +1,32 @@
-import { createEffect, createSignal, type Component, type JSX } from "solid-js";
+import {
+    createEffect,
+    createMemo,
+    createSignal,
+    type Component,
+    type JSX,
+} from "solid-js";
 import { cursorPos } from "../../util/touchHandler";
 import { InputAction, InputType, setInput } from "../../util/inputManager";
 
 const dpad = "./assets/dpad.svg";
 
-interface DPadProps {
+interface IDPadProps {
     inputTypeUp: InputType;
     inputTypeDown: InputType;
     inputTypeLeft: InputType;
     inputTypeRight: InputType;
-    send: (val: Uint8Array) => any;
+    update: (val: Uint8Array) => any;
 }
 
-const DPad: Component<DPadProps> = (props: DPadProps) => {
+const DPad: Component<IDPadProps> = (props: IDPadProps) => {
     const divStyle: JSX.CSSProperties = {
-        perspective: "10cm",
+        perspective: "5cm",
         width: "fit-content",
         height: "fit-content",
         display: "flex",
         flex: "1 1 auto",
         "transform-origin": "center",
-        border: "red 1px solid",
+        // border: "red 1px solid",
         "border-radius": "100%",
         padding: 0,
     };
@@ -32,18 +38,30 @@ const DPad: Component<DPadProps> = (props: DPadProps) => {
         createSignal(false),
     ];
 
-    const imgStyle: JSX.CSSProperties = {
-        // transform: "rotateZ(0deg) rotateX(0deg)",
-        rotate: "",
-        margin: 0,
-    };
+    const imgStyle = createMemo(() => {
+        const style: JSX.CSSProperties = {
+            // transform: "rotateZ(0deg) rotateX(0deg)",
+            margin: 0,
+        };
+
+        let [hori, vert] = [0, 0];
+        const intensity = 5;
+        vert += isUpPressed[0]() ? intensity : 0;
+        vert -= isDownPressed[0]() ? intensity : 0;
+        hori -= isLeftPressed[0]() ? intensity : 0;
+        hori += isRightPressed[0]() ? intensity : 0;
+
+        style.transform = `rotateY(${hori}deg) rotateX(${vert}deg)`;
+
+        return style;
+    });
 
     const [rotation, setRotation] = createSignal<number>(0);
     let imgElem!: HTMLImageElement;
     let divElem!: HTMLDivElement;
 
     setRotation(0);
-    imgStyle.rotate = `z ${rotation()}rad`;
+    // imgStyle.rotate = `z ${rotation()}rad`;
 
     const isWithin = (value: number, min: number, max: number) => {
         return value >= min && value <= max;
@@ -104,7 +122,7 @@ const DPad: Component<DPadProps> = (props: DPadProps) => {
         { type: props.inputTypeRight, signal: isRightPressed[0] },
     ].forEach((set) => {
         createEffect(() => {
-            props.send(
+            props.update(
                 setInput(
                     set.type,
                     set.signal() ? InputAction.PRESSED : InputAction.RELEASED,
@@ -115,7 +133,7 @@ const DPad: Component<DPadProps> = (props: DPadProps) => {
 
     return (
         <div ref={divElem} style={divStyle}>
-            <img ref={imgElem} src={dpad} style={imgStyle}></img>
+            <img ref={imgElem} src={dpad} style={imgStyle()}></img>
         </div>
     );
 };
