@@ -8,8 +8,6 @@ import {
 import { cursorPos } from "../../util/touchHandler";
 import { InputAction, setInput, type InputType } from "../../util/inputManager";
 
-// const button = "./assets/button.svg";
-
 interface IButtonProps {
     inputType: InputType;
     image?: string;
@@ -24,7 +22,6 @@ const Button: Component<IButtonProps> = (props: IButtonProps) => {
         display: "flex",
         flex: "1 1 auto",
         "transform-origin": "center",
-        // border: "red 1px solid",
         padding: 0,
     };
 
@@ -67,12 +64,10 @@ const Button: Component<IButtonProps> = (props: IButtonProps) => {
             }
         }
 
-        // buttonValues[1](props.buttonType, isPressed);
         setIsPressed(isCurrentPressed);
     });
 
     createEffect(() => {
-        // console.log(`Pressed ${props.inputType}`)
         props.update(
             setInput(
                 props.inputType,

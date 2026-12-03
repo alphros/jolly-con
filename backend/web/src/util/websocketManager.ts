@@ -7,7 +7,6 @@ export default class WSManager {
         this.ws.onopen = () => {
             console.log("Connected");
             this.isReady = true;
-            // this.ws.send(JSON.stringify({ type: "hello" }));
         };
 
         this.ws.onmessage = async (event) => {

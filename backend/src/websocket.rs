@@ -32,7 +32,6 @@ async fn ws(
     spawn_local(async move {
         let id = StringGenerator::default().next_id();
         let mut interval = interval(Duration::from_secs(5));
-        // let (tx, mut rx) = mpsc::channel::<bytes::Bytes>(128);
         let (tx, mut rx) = mpsc::channel::<(bytes::Bytes, Instant)>(128);
 
         {
@@ -59,13 +58,6 @@ async fn ws(
                         eprintln!("Device input error: {err}");
                     }
                 }
-
-                // let _processing_time = start.elapsed();
-
-                // println!(
-                //     "Queue delay: {:?}, processing: {:?}",
-                //     _queue_delay, _processing_time
-                // );
             }
         });
 
@@ -145,18 +137,6 @@ async fn run_session(
                     if session.binary(bin).await.is_err() {
                         return;
                     }
-
-                    // match tx.try_send(bin) {
-                    //     Ok(()) => {}
-
-                    //     Err(mpsc::error::TrySendError::Full(_)) => {
-                    //         eprintln!("WARNING: Input queue full!");
-                    //     }
-
-                    //     Err(mpsc::error::TrySendError::Closed(_)) => {
-                    //         eprintln!("WARNING: Input writer stopped!");
-                    //     }
-                    // }
                 }
             }
 

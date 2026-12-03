@@ -25,7 +25,6 @@ const Trigger: Component<ITriggerProps> = (props: ITriggerProps) => {
         width: "fit-content",
         height: "fit-content",
         "transform-origin": "center",
-        // border: "red 1px solid",
         padding: 0,
         "background-image": `url(./assets/${props.bgImage})`,
         "background-size": "100% 100%",
@@ -59,8 +58,6 @@ const Trigger: Component<ITriggerProps> = (props: ITriggerProps) => {
                 style["clip-path"] = `inset(0px 0px 100% 0px)`;
             }
 
-            // style.transition = triggerValue() == 0 ? "clip-path 0.1s ease-out" : "";
-
             return style;
         }),
     );
@@ -91,8 +88,6 @@ const Trigger: Component<ITriggerProps> = (props: ITriggerProps) => {
                 break;
             }
         }
-
-        // console.log(`${tmpX} ${tmpY}`);
 
         setTriggerValue(tmpVal);
     });

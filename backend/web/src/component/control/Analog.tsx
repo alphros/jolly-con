@@ -27,7 +27,6 @@ const Analog: Component<IAnalogProps> = (props: IAnalogProps) => {
         width: "fit-content",
         height: "fit-content",
         "transform-origin": "center",
-        // border: "red 1px solid",
         "border-radius": "100%",
         padding: 0,
         "background-image": `url(${analogBg})`,
@@ -43,7 +42,6 @@ const Analog: Component<IAnalogProps> = (props: IAnalogProps) => {
     const imgStyle = createMemo((): JSX.CSSProperties => {
         const boundingbox = divElem?.getBoundingClientRect();
         const scale = props.scale ?? 1;
-        // const scale = window.innerHeight / SCREEN_HEIGHT;
         const style: JSX.CSSProperties = {
             position: "relative",
             left: stickX[0]() / 1.25 / scale + "px",
@@ -128,8 +126,6 @@ const Analog: Component<IAnalogProps> = (props: IAnalogProps) => {
                 break;
             }
         }
-
-        // console.log(`${tmpX} ${tmpY}`);
 
         valueX[1](tmpX);
         valueY[1](tmpY);

@@ -113,15 +113,6 @@ pub trait DeviceTrait {
     fn parse_bytes(&mut self, bytes: Bytes) -> Result<(), Box<dyn Error>>;
 }
 
-// fn read_signed_i32(tail: &[u8]) -> Option<i32> {
-//     match tail.len() {
-//         1 => Some(tail[0] as i8 as i32),
-//         2 => Some(i16::from_le_bytes(tail.try_into().ok()?) as i32),
-//         4 => Some(i32::from_le_bytes(tail.try_into().ok()?)),
-//         _ => None,
-//     }
-// }
-
 impl DeviceTrait for Device {
     fn new(name: &str) -> Result<Self, Box<dyn Error>> {
         let mut keys = AttributeSet::new();
@@ -167,13 +158,10 @@ impl DeviceTrait for Device {
 
             if let Some((_, axis)) = STICK_AXES.iter().find(|(t, _)| *t == input) {
                 let raw_val = payload as i8;
-                // Replace min/max with your virtual device's ABS axis range
                 let val = device::Device::scale_stick_i8_to_evdev(raw_val, -128, 127);
-                // println!("{:#?} {:#?}", axis.0, raw_val);
 
                 events_to_emit.push(InputEvent::new(EventType::ABSOLUTE.0, axis.0, val));
             } else if let Some(Some(key)) = INPUT_TYPE_TO_KEYCODE.get(input as usize) {
-                // println!("{:#?}", key);
                 let val = match action {
                     ACTION_PRESSED => Some(1),
                     ACTION_RELEASED => Some(0),

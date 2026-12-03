@@ -17,8 +17,6 @@ import { SCREEN_HEIGHT } from "../util/touchHandler";
 import FaceBtnGridLayout from "./GridLayout";
 import Trigger from "./control/Trigger";
 
-// export interface ILayoutProps {}
-
 const Layout: Component = () => {
     let preparedPayload: number[] = [];
     let intervalHandle = -1;
@@ -77,14 +75,12 @@ const Layout: Component = () => {
 
     onMount(() => {
         window.addEventListener("resize", resizeListenerFn);
-        // intervalHandle = requestAnimationFrame(send);
         intervalHandle = setInterval(send, 20);
     });
 
     onCleanup(() => {
         window.removeEventListener("resize", resizeListenerFn);
 
-        // cancelAnimationFrame(intervalHandle);
         clearInterval(intervalHandle);
     });
 

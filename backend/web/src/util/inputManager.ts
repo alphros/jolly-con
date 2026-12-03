@@ -37,7 +37,6 @@ const setInput = (
     action: InputAction,
     value: number = 0,
 ): Uint8Array => {
-    // const header = ((type & 0x3f) | ((action & 0x03) << 6)) & 0xff;
     const header = type;
     const out = new Uint8Array(2);
     out[0] = header;

@@ -82,7 +82,6 @@ function App() {
 
 	return (
 		<div>
-			{/* {JSON.stringify(cursorPos)} */}
 			<Layout></Layout>
 		</div>
 	);

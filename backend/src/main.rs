@@ -74,8 +74,6 @@ fn print_error(error: String) {
 }
 
 async fn start_server() -> io::Result<()> {
-    // let device = device::Device::new("Jolly-Con Controller");
-    // let device2 = device::Device::new("Jolly-Con Controller");
     let sessions: Sessions = Arc::new(Mutex::new(HashMap::new()));
 
     #[cfg(debug_assertions)]

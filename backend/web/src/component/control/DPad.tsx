@@ -26,7 +26,6 @@ const DPad: Component<IDPadProps> = (props: IDPadProps) => {
         display: "flex",
         flex: "1 1 auto",
         "transform-origin": "center",
-        // border: "red 1px solid",
         "border-radius": "100%",
         padding: 0,
     };
@@ -40,7 +39,6 @@ const DPad: Component<IDPadProps> = (props: IDPadProps) => {
 
     const imgStyle = createMemo(() => {
         const style: JSX.CSSProperties = {
-            // transform: "rotateZ(0deg) rotateX(0deg)",
             margin: 0,
         };
 
@@ -61,7 +59,6 @@ const DPad: Component<IDPadProps> = (props: IDPadProps) => {
     let divElem!: HTMLDivElement;
 
     setRotation(0);
-    // imgStyle.rotate = `z ${rotation()}rad`;
 
     const isWithin = (value: number, min: number, max: number) => {
         return value >= min && value <= max;
@@ -105,10 +102,6 @@ const DPad: Component<IDPadProps> = (props: IDPadProps) => {
             }
         }
 
-        // buttonValues[1]("dpadU", u);
-        // buttonValues[1]("dpadD", d);
-        // buttonValues[1]("dpadL", l);
-        // buttonValues[1]("dpadR", r);
         isUpPressed[1](u);
         isDownPressed[1](d);
         isLeftPressed[1](l);
