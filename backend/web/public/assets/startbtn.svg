@@ -1,0 +1,155 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!-- Created with Inkscape (http://www.inkscape.org/) -->
+
+<svg
+   width="23.245167mm"
+   height="23.245167mm"
+   viewBox="0 0 23.245167 23.245167"
+   version="1.1"
+   id="svg5"
+   inkscape:version="1.2.2 (b0a8486541, 2022-12-01)"
+   sodipodi:docname="startbtn.svg"
+   inkscape:export-filename="ui1.svg"
+   inkscape:export-xdpi="54.635014"
+   inkscape:export-ydpi="54.635014"
+   xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
+   xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"
+   xmlns:xlink="http://www.w3.org/1999/xlink"
+   xmlns="http://www.w3.org/2000/svg"
+   xmlns:svg="http://www.w3.org/2000/svg">
+  <sodipodi:namedview
+     id="namedview7"
+     pagecolor="#505050"
+     bordercolor="#eeeeee"
+     borderopacity="1"
+     inkscape:showpageshadow="0"
+     inkscape:pageopacity="0"
+     inkscape:pagecheckerboard="0"
+     inkscape:deskcolor="#505050"
+     inkscape:document-units="mm"
+     showgrid="false"
+     inkscape:zoom="2.0964011"
+     inkscape:cx="-79.66033"
+     inkscape:cy="56.763948"
+     inkscape:window-width="1920"
+     inkscape:window-height="978"
+     inkscape:window-x="1920"
+     inkscape:window-y="30"
+     inkscape:window-maximized="1"
+     inkscape:current-layer="layer1" />
+  <defs
+     id="defs2">
+    <linearGradient
+       inkscape:collect="always"
+       id="linearGradient1980">
+      <stop
+         style="stop-color:#4a4a4a;stop-opacity:1;"
+         offset="0"
+         id="stop1976" />
+      <stop
+         style="stop-color:#232323;stop-opacity:1;"
+         offset="1"
+         id="stop1978" />
+    </linearGradient>
+    <clipPath
+       clipPathUnits="userSpaceOnUse"
+       id="clipPath5165">
+      <g
+         inkscape:label="Clip"
+         id="use5167"
+         style="display:inline" />
+    </clipPath>
+    <clipPath
+       clipPathUnits="userSpaceOnUse"
+       id="clipPath8938">
+      <g
+         inkscape:label="Clip"
+         id="use8940"
+         style="display:inline" />
+    </clipPath>
+    <clipPath
+       clipPathUnits="userSpaceOnUse"
+       id="clipPath6545">
+      <circle
+         style="display:inline;fill:#ffffff;fill-opacity:1;fill-rule:evenodd;stroke:none;stroke-width:0.367001;stroke-dasharray:none;stroke-opacity:1"
+         id="circle6547"
+         cx="11.622583"
+         cy="11.622583"
+         r="10.592634"
+         inkscape:label="circle" />
+    </clipPath>
+    <radialGradient
+       inkscape:collect="always"
+       xlink:href="#linearGradient1980"
+       id="radialGradient1982"
+       cx="5.6741228"
+       cy="-1.679318"
+       fx="5.6741228"
+       fy="-1.679318"
+       r="10.576638"
+       gradientTransform="matrix(1.0453423,-0.67801339,0.47091571,0.72604484,0.53353949,11.630347)"
+       gradientUnits="userSpaceOnUse" />
+    <filter
+       inkscape:collect="always"
+       style="color-interpolation-filters:sRGB"
+       id="filter2752"
+       x="-0.055099891"
+       y="-0.14405602"
+       width="1.1102381"
+       height="1.2881247">
+      <feGaussianBlur
+         inkscape:collect="always"
+         stdDeviation="0.2689997"
+         id="feGaussianBlur2754" />
+    </filter>
+  </defs>
+  <g
+     inkscape:label="Layer 1"
+     inkscape:groupmode="layer"
+     id="layer1">
+    <rect
+       style="display:inline;opacity:1;fill:#000000;fill-rule:evenodd;stroke-width:1.02789"
+       id="rect510"
+       width="23.245167"
+       height="10.117255"
+       x="0.0036912691"
+       y="6.5639558"
+       ry="5.0586276" />
+    <path
+       id="rect1197"
+       style="opacity:1;fill:url(#radialGradient1982);fill-opacity:1;fill-rule:evenodd;stroke-width:1.02789"
+       d="m 17.787109,7.6230469 c -4.453461,0.022337 -8.9119794,-0.056195 -13.3622044,0.050633 -2.4025517,0.30851 -4.03026391,3.0989036 -3.1202171,5.3478036 0.6531508,1.790129 2.6286483,2.847757 4.4855468,2.601385 4.3752197,-0.03338 8.7575807,0.07717 13.1282157,-0.06691 2.397805,-0.365527 3.967387,-3.204805 2.987405,-5.431054 C 21.265814,8.5206118 19.506253,7.4510602 17.787109,7.6230469 Z" />
+    <path
+       id="path2750"
+       style="display:inline;opacity:0.67242;fill:none;fill-opacity:1;fill-rule:evenodd;stroke:#000000;stroke-width:1.028;stroke-dasharray:none;stroke-opacity:1;filter:url(#filter2752)"
+       d="m 17.787109,7.6230469 c -4.453461,0.022337 -8.9119794,-0.056195 -13.3622044,0.050633 -2.4025517,0.30851 -4.03026391,3.0989041 -3.1202171,5.3478041 0.6531508,1.790129 2.6286483,2.847757 4.4855468,2.601385 4.3752197,-0.03338 8.7575807,0.07717 13.1282157,-0.06691 2.397805,-0.365527 3.967387,-3.204805 2.987405,-5.431054 C 21.265814,8.5206118 19.506253,7.4510602 17.787109,7.6230469 Z" />
+    <g
+       id="g3865"
+       transform="matrix(1,0,0,0.87524876,3.1106174e-7,1.3742846)">
+      <rect
+         style="opacity:0.706;fill:#fefefe;fill-opacity:1;fill-rule:evenodd;stroke:none;stroke-width:0.391105;stroke-dasharray:none;stroke-opacity:1"
+         id="rect3544"
+         width="6.9127164"
+         height="1.3220171"
+         x="8.1699162"
+         y="8.5447388"
+         ry="0" />
+      <rect
+         style="opacity:0.706;fill:#fefefe;fill-opacity:1;fill-rule:evenodd;stroke:none;stroke-width:0.391105;stroke-dasharray:none;stroke-opacity:1"
+         id="rect3858"
+         width="6.9127164"
+         height="1.3220171"
+         x="8.1699162"
+         y="11.048004"
+         ry="0" />
+      <rect
+         style="opacity:0.706;fill:#fefefe;fill-opacity:1;fill-rule:evenodd;stroke:none;stroke-width:0.391105;stroke-dasharray:none;stroke-opacity:1"
+         id="rect3860"
+         width="6.9127164"
+         height="1.3220171"
+         x="8.1699162"
+         y="13.55127"
+         ry="0" />
+    </g>
+  </g>
+</svg>

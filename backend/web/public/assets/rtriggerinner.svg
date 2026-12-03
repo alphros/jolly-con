@@ -1,0 +1,119 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!-- Created with Inkscape (http://www.inkscape.org/) -->
+
+<svg
+   width="68.791664mm"
+   height="68.791664mm"
+   viewBox="0 0 68.791664 68.791664"
+   version="1.1"
+   id="svg5"
+   inkscape:version="1.2.2 (b0a8486541, 2022-12-01)"
+   sodipodi:docname="rtriggerinner.svg"
+   inkscape:export-filename="ui1.svg"
+   inkscape:export-xdpi="54.635014"
+   inkscape:export-ydpi="54.635014"
+   xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
+   xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"
+   xmlns="http://www.w3.org/2000/svg"
+   xmlns:svg="http://www.w3.org/2000/svg">
+  <sodipodi:namedview
+     id="namedview7"
+     pagecolor="#505050"
+     bordercolor="#eeeeee"
+     borderopacity="1"
+     inkscape:showpageshadow="0"
+     inkscape:pageopacity="0"
+     inkscape:pagecheckerboard="0"
+     inkscape:deskcolor="#505050"
+     inkscape:document-units="mm"
+     showgrid="true"
+     inkscape:zoom="2.096401"
+     inkscape:cx="54.378909"
+     inkscape:cy="139.28633"
+     inkscape:window-width="1920"
+     inkscape:window-height="978"
+     inkscape:window-x="1920"
+     inkscape:window-y="30"
+     inkscape:window-maximized="1"
+     inkscape:current-layer="layer1">
+    <inkscape:grid
+       type="xygrid"
+       id="grid80719"
+       originx="14.552083"
+       originy="14.552083" />
+  </sodipodi:namedview>
+  <defs
+     id="defs2">
+    <linearGradient
+       id="linearGradient3386"
+       inkscape:swatch="gradient">
+      <stop
+         style="stop-color:#b9b9b9;stop-opacity:1;"
+         offset="0"
+         id="stop3437" />
+      <stop
+         style="stop-color:#e6e6e6;stop-opacity:1;"
+         offset="1"
+         id="stop3439" />
+    </linearGradient>
+    <linearGradient
+       id="linearGradient3386-1">
+      <stop
+         style="stop-color:#b9b9b9;stop-opacity:1;"
+         offset="0"
+         id="stop3382" />
+      <stop
+         style="stop-color:#e6e6e6;stop-opacity:1;"
+         offset="1"
+         id="stop3384" />
+    </linearGradient>
+    <clipPath
+       clipPathUnits="userSpaceOnUse"
+       id="clipPath5165">
+      <g
+         inkscape:label="Clip"
+         id="use5167"
+         style="display:inline" />
+    </clipPath>
+    <clipPath
+       clipPathUnits="userSpaceOnUse"
+       id="clipPath8938">
+      <g
+         inkscape:label="Clip"
+         id="use8940"
+         style="display:inline" />
+    </clipPath>
+    <clipPath
+       clipPathUnits="userSpaceOnUse"
+       id="clipPath6545">
+      <circle
+         style="display:inline;fill:#ffffff;fill-opacity:1;fill-rule:evenodd;stroke:none;stroke-width:0.367001;stroke-dasharray:none;stroke-opacity:1"
+         id="circle6547"
+         cx="11.622583"
+         cy="11.622583"
+         r="10.592634"
+         inkscape:label="circle" />
+    </clipPath>
+  </defs>
+  <g
+     inkscape:label="Layer 1"
+     inkscape:groupmode="layer"
+     id="layer1"
+     transform="translate(22.691908,22.77325)">
+    <path
+       id="rect146008"
+       style="opacity:1;fill:#ffffff;fill-opacity:1;fill-rule:evenodd;stroke-width:1.98619"
+       d="m 37.658892,-21.175781 c 1.674195,-0.04133 3.533955,-0.122995 4.896585,1.031623 1.529077,1.150111 2.121308,3.15167 1.958041,5.000017 -0.04551,18.0186663 0.03402,36.037651 -0.04773,54.056145 0.192051,1.734551 -0.580923,3.509906 -2.013362,4.51645 -1.11263,0.894913 -2.576488,1.113073 -3.961499,0.997468 -18.416408,-0.0073 -36.8349244,0.04348 -55.249999,-0.0393 -2.644377,-0.286424 -4.671877,-2.963343 -4.349822,-5.582718 0.0585,-2.487717 -0.189906,-5.008169 0.203337,-7.471875 0.64965,-2.26125 3.003254,-3.791271 5.330414,-3.570258 8.9580186,-0.07587 18.1421246,-1.253703 26.245754,-5.291068 5.952753,-2.92076 10.98819,-7.663672 14.217786,-13.4596775 3.984502,-7.0826963 5.349304,-15.3061837 5.578294,-23.3398675 0.06936,-1.548147 -0.167425,-3.246934 0.827381,-4.571643 1.009926,-1.585011 2.906819,-2.428719 4.759742,-2.300687 0.535185,-0.0053 1.070054,0.0159 1.605078,0.02539 z" />
+    <text
+       xml:space="preserve"
+       style="font-weight:bold;font-size:11.2889px;font-family:sans-serif;-inkscape-font-specification:'sans-serif Bold';opacity:1;fill:#000000;fill-rule:evenodd;stroke-width:2.608;fill-opacity:1"
+       x="23.078175"
+       y="39.403831"
+       id="text148947"><tspan
+         sodipodi:role="line"
+         id="tspan148945"
+         style="font-size:11.2889px;fill:#000000;fill-opacity:1;stroke-width:2.608"
+         x="23.078175"
+         y="39.403831">RT</tspan></text>
+  </g>
+</svg>

@@ -27,7 +27,7 @@
   "homepage": "https://github.com/SteamDeckHomebrew/decky-plugin-template#readme",
   "devDependencies": {
     "@decky/rollup": "^1.0.2",
-    "@decky/ui": "^5.0.1",
+    "@decky/ui": "^5.0.2",
     "@rollup/rollup-linux-x64-musl": "^4.68.4",
     "@types/react": "19.1.1",
     "@types/react-dom": "19.1.1",

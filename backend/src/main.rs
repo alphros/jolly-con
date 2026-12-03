@@ -1,4 +1,4 @@
-use std::io;
+use std::{collections::HashMap, io, sync::Arc};
 
 // use actix_cors::Cors;
 use actix_cors::Cors;
@@ -12,8 +12,11 @@ use actix_web::{
 // use mime_guess;
 use serde::Serialize;
 use serde_json;
+use tokio::sync::Mutex;
 use vite_rs::Embed;
-mod device;
+
+use crate::websocket::Sessions;
+// mod device;
 mod websocket;
 
 #[derive(Embed)]
@@ -29,7 +32,7 @@ struct EventPayload {
 }
 
 const DEFAULT_PORT: u16 = 8080;
-const DEFAULT_IP: &str = "127.0.0.1";
+const DEFAULT_IP: &str = "0.0.0.0";
 
 #[get("/{path:.*}")]
 async fn http_path(req: HttpRequest) -> actix_web::Result<impl Responder> {
@@ -71,8 +74,8 @@ fn print_error(error: String) {
 }
 
 async fn start_server() -> io::Result<()> {
-    // let device = device::Device::new("Jolly-Con Controller");
-    // let device2 = device::Device::new("Jolly-Con Controller");
+    let sessions: Sessions = Arc::new(Mutex::new(HashMap::new()));
+
     #[cfg(debug_assertions)]
     let _guard = Asset::start_dev_server(true);
 
@@ -93,7 +96,7 @@ async fn start_server() -> io::Result<()> {
         Err(_) => DEFAULT_IP.to_string(),
     };
 
-    let server = HttpServer::new(|| {
+    let server = HttpServer::new(move || {
         let cors = Cors::default()
             .allowed_headers(vec![
                 http::header::CONTENT_TYPE,
@@ -105,9 +108,12 @@ async fn start_server() -> io::Result<()> {
 
         App::new()
             .wrap(cors)
-            .route("/ws", web::get().to(websocket::handler))
+            // .route("/ws", web::get().to(websocket::handler))
+            .app_data(web::Data::new(sessions.clone()))
+            .service(websocket::ws)
             .service(http_path)
     })
+    .tcp_nodelay(true)
     .keep_alive(None)
     .bind((ip, port))?;
 
@@ -132,11 +138,9 @@ async fn main() {
     if let Err(err) = start_server().await {
         if err.kind() == io::ErrorKind::AddrInUse {
             print_error("Port is already in use.".to_string());
-        } 
-        else if err.kind() == io::ErrorKind::PermissionDenied {
+        } else if err.kind() == io::ErrorKind::PermissionDenied {
             print_error("Try different port/address.".to_string());
-        } 
-        else {
+        } else {
             print_error(format!("{} {}", err.kind().to_string(), err.to_string()));
         }
 
