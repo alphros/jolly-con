@@ -2,7 +2,7 @@
 
 ## About
 
-A "better than nothing" way to play local couch multiplayer games on your steam deck when you have no extra physical controller. This decky plugin allows you to use any devices with modern web browser as a virtual gamepad.
+A "better than nothing" way to play local couch multiplayer games on your steam deck without extra physical controllers. This decky plugin allows you to use any devices with modern web browser as a virtual gamepad.
 
 Fully local, no tracking/telemetry.  
 
