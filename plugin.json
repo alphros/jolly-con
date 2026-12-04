@@ -6,6 +6,6 @@
   "publish": {
     "tags": ["controller"],
     "description": "Decky plugin for virtual gamepads on steamdeck.",
-    "image": "https://opengraph.githubassets.com/1/SteamDeckHomebrew/PluginLoader"
+    "image": "https://raw.githubusercontent.com/alphros/jolly-con/refs/heads/main/assets/jolly-con-banner.png"
   }
 }
