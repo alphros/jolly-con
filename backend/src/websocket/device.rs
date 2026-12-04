@@ -148,8 +148,6 @@ impl DeviceTrait for Device {
 
         for chunk in bytes.chunks_exact(2) {
             let header = chunk[0];
-            let payload = chunk[1];
-            // let action = (header >> 6) & 0b11;
             let action = chunk[1];
 
             let Ok(input) = InputType::try_from(header) else {
@@ -157,7 +155,7 @@ impl DeviceTrait for Device {
             };
 
             if let Some((_, axis)) = STICK_AXES.iter().find(|(t, _)| *t == input) {
-                let raw_val = payload as i8;
+                let raw_val = action as i8;
                 let val = device::Device::scale_stick_i8_to_evdev(raw_val, -128, 127);
 
                 events_to_emit.push(InputEvent::new(EventType::ABSOLUTE.0, axis.0, val));

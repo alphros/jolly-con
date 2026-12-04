@@ -29,7 +29,7 @@ function Content() {
 		);
 
 		return () => {
-			removeEventListener("status_event", statusEvent);
+			removeEventListener("server_status", statusEvent);
 		};
 	}, []);
 
