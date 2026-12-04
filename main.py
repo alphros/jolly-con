@@ -82,7 +82,7 @@ class Plugin:
             dlc -= dcr
 
         try:
-            if proc.name == BIN_NAME:
+            if proc.name() == BIN_NAME:
                 decky.logger.info("Force kill running server")
                 os.kill(pid, signal.SIGKILL)
         except ProcessLookupError:
@@ -130,7 +130,7 @@ class Plugin:
             env["SERVER_IP"] = self.config["address"]
             env["BINARY_NAME"] = BIN_NAME
 
-            decky.logger.info(f"Starting server from {env["SERVER_PORT"]}...")
+            decky.logger.info(f"Starting server from {env['SERVER_PORT']}...")
 
             for prop in dir(decky):
                 if prop.startswith("DECKY"):

@@ -55,7 +55,7 @@ fn get_asset(path: &str) -> Option<(Vec<u8>, String)> {
 }
 
 const DEFAULT_PORT: u16 = 8080;
-const DEFAULT_IP: &str = "0.0.0.0";
+const DEFAULT_IP: &str = "127.0.0.1";
 
 #[get("/{path:.*}")]
 async fn http_path(req: HttpRequest) -> actix_web::Result<impl Responder> {
