@@ -1,13 +1,15 @@
 # Jolly-Con
 
+<img width="1200" height="600" alt="image" src="https://github.com/user-attachments/assets/6f69142c-6150-4c5c-a4fb-efd22ccd6dd9" />
+
 ## About
 
-A "better than nothing" way to play local couch multiplayer games on your steam deck without extra physical controllers. This decky plugin allows you to use any devices with modern web browser as a virtual gamepad.
+A "better-than-nothing" way to play local couch multiplayer games on your Steam Deck without needing extra physical controllers.
+This Decky plugin lets you turn any device with a modern web browser into a virtual gamepad.
 
-Fully local, no tracking/telemetry.  
+The name "Jolly-Con" is derived from the name of that famous handheld controller. Unfortunately, "Jolly" is probably the opposite of what your mental state will be when using this plugin. Not recommended for fast-paced, quick reaction gameplay.
 
-<img width="1280" height="800" alt="20261203213709_1" src="https://github.com/user-attachments/assets/72f28a8e-5a27-47fe-86fa-88d4790988ba" />
-<img width="2340" height="1080" alt="jcsc" src="https://github.com/user-attachments/assets/f36fd675-67de-47fd-b942-91c6713d4a4b" />
+Runs locally. No cloud services, no external servers.
 
 ## Usage
 
@@ -17,6 +19,29 @@ Fully local, no tracking/telemetry.
 4. Access the URL using a device with modern web browser. Your device needs to be connected to the same network as selected in step 2.
 5. Once opened, your steam deck should display a notification for a new connected device. 
 6. For further customisation/calibration, navigate to "Settings->Controller" and look for devices named "Jolly-Con". 
+
+## Commands
+
+Install Dependencies
+```sh
+# Python 
+pip install --no-cache-dir --target=py_modules -r requirements.txt
+# PNPM
+pnpm i && pnpm --dir web i
+```
+Build
+```sh
+# With Decky CLI
+./.vscode/build.sh
+# Without Decky CLI
+./.vscode/softbuild.sh
+```
+Run
+```sh
+# For testing backend with HMR
+cd backend
+cargo run
+```
 
 ## License
 
