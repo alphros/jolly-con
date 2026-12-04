@@ -1,15 +1,16 @@
 #!/usr/bin/env bash
 echo "Building plugin in $(pwd)"
-pnpm build
 
 rm -rf out/Jolly-Con
 mkdir -p out/Jolly-Con
 mkdir -p out/Jolly-Con/bin
 
 cd backend
-pnpm --dir "web" build
 cargo build --release
 cd -
+
+pnpm build
+pnpm --dir "web" build
 
 echo "Performing copy..."
 cp -f backend/target/release/jolly-con-rs out/Jolly-Con/bin/.

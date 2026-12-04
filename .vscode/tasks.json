@@ -21,7 +21,7 @@
             "type": "shell",
             "group": "none",
             "detail": "Setup pnpm",
-            "command": "which pnpm && pnpm i",
+            "command": "which pnpm && pnpm i && pnpm --dir web i",
             "problemMatcher": []
         },
         //py_modules setup task to grab all needed python packages
@@ -30,7 +30,7 @@
             "type": "shell",
             "group": "none",
             "detail": "Setup python modules",
-            "command": "rm -rf py_modules && cp -rf py_src/. py_modules && pip install --no-cache-dir --target=py_modules -r requirements.txt",
+            "command": "rm -rf py_modules && pip install --no-cache-dir --target=py_modules -r requirements.txt",
             "problemMatcher": []
         },
         //Preliminary "All-in-one" setup task
@@ -93,15 +93,15 @@
             "dependsOn": [
                 "setup",
                 "settingscheck",
-                "zip-build",
+                "quick-build",
             ],
             "problemMatcher": []
         },
-        //Build by zipping
+        //Build without docker
         {
-            "label": "zip-build",
+            "label": "quick-build",
             "group": "build",
-            "detail": "Build plugin by zipping",
+            "detail": "Build plugin without docker",
             "command": "${workspaceFolder}/.vscode/softbuild.sh",
             // // placeholder for windows logic, not currently planned
             // "windows": {

@@ -1044,6 +1044,7 @@ dependencies = [
  "bytes",
  "evdev",
  "futures-util",
+ "mime_guess",
  "serde",
  "serde_json",
  "tokio",

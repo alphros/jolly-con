@@ -1,3 +1,5 @@
+use std::fs;
+use std::path::Path;
 use std::{collections::HashMap, io, sync::Arc};
 
 // use actix_cors::Cors;
@@ -13,14 +15,14 @@ use actix_web::{
 use serde::Serialize;
 use serde_json;
 use tokio::sync::Mutex;
-use vite_rs::Embed;
 
 use crate::websocket::Sessions;
 // mod device;
 mod websocket;
 
-#[derive(Embed)]
-#[root = "./web"]
+#[cfg(debug_assertions)]
+#[derive(vite_rs::Embed)]
+#[root = "../web"]
 #[output = "dist"]
 struct Asset;
 
@@ -31,29 +33,47 @@ struct EventPayload {
     terminate: bool,
 }
 
+#[cfg(debug_assertions)]
+fn get_asset(path: &str) -> Option<(Vec<u8>, String)> {
+    Asset::get(path).map(|file| (file.bytes, file.content_type.to_string()))
+}
+
+#[cfg(not(debug_assertions))]
+fn get_asset(path: &str) -> Option<(Vec<u8>, String)> {
+    let plugin_path = std::env::var("DECKY_PLUGIN_DIR").unwrap();
+    let web_path = format!("{plugin_path}/dist/web/");
+
+    let file_path = Path::new(&web_path).join(path);
+
+    let data = fs::read(&file_path).ok()?;
+
+    let content_type = mime_guess::from_path(&file_path)
+        .first_or_octet_stream()
+        .to_string();
+
+    Some((data, content_type))
+}
+
 const DEFAULT_PORT: u16 = 8080;
 const DEFAULT_IP: &str = "0.0.0.0";
 
 #[get("/{path:.*}")]
 async fn http_path(req: HttpRequest) -> actix_web::Result<impl Responder> {
     let raw_path = req.match_info().query("path");
+
     let lookup_path = if raw_path.is_empty() {
         "index.html"
     } else {
         raw_path
     };
 
-    let file = Asset::get(lookup_path).or_else(|| {
+    let file = get_asset(lookup_path).or_else(|| {
         let prefixed = format!("assets/{lookup_path}");
-        Asset::get(&prefixed)
+        get_asset(&prefixed)
     });
 
     match file {
-        Some(content) => {
-            let mime = content.content_type;
-
-            Ok(HttpResponse::Ok().content_type(mime).body(content.bytes))
-        }
+        Some((bytes, mime)) => Ok(HttpResponse::Ok().content_type(mime).body(bytes)),
         None => Err(ErrorNotFound("Not found")),
     }
 }

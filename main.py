@@ -35,19 +35,6 @@ class Plugin:
 
         return len(self.running_proc)
 
-    # async def logfetch_iplist(self) -> None:
-    #     try:
-    #         addr_map = psutil.net_if_addrs()
-    #         addr_list: list[str] = []
-    #         for key in addr_map.keys():
-    #             tmp = addr_map[key][0].address
-    #             if "." in tmp:
-    #                 addr_list.append(tmp)
-    #         decky.logger.info(addr_list)
-
-    #     except Exception as e:
-    #         decky.logger.info(e)
-
     async def fetch_iplist(self) -> list[str]:
         try:
             addr_map = psutil.net_if_addrs()
@@ -185,10 +172,6 @@ class Plugin:
 
         if emit:
             await decky.emit("server_status", "stopped")
-
-        # if self.server_proc and self.server_proc.returncode is None:
-        #     self.server_proc.terminate()
-        #     await self.server_proc.wait()
 
     # Asyncio-compatible long-running code, executed in a task when the plugin is loaded
     async def _main(self):
